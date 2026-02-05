@@ -6,6 +6,9 @@ import { createServer } from "http";
 const app = express();
 const httpServer = createServer(app);
 
+// Let API routes run before Vite's catch-all HTML handler.
+app.use("/api", (_req, _res, next) => next("route"));
+
 declare module "http" {
   interface IncomingMessage {
     rawBody: unknown;
