@@ -20,6 +20,7 @@ type MatchCard = {
 
 const GAME_MATCH = "memory-match";
 const GAME_CATCH = "catch-the-hearts";
+const GAME_ARCHER = "cupids-archer";
 
 function makeDeck(): MatchCard[] {
   const values = ["rose", "cocoa", "letter", "starlight", "blush", "promise", "lullaby", "waltz"];
@@ -50,12 +51,12 @@ export default function Games() {
         <SectionHeading
           eyebrow="Playful, not competitive"
           title="Games"
-          description="Two tiny games. Each one can post a score to the leaderboard."
+          description="Three tiny games. Each one can post a score to the leaderboard."
           testId="games-heading"
         />
 
         <Tabs defaultValue="match" className="w-full" data-testid="games-tabs">
-          <TabsList className="grid w-full grid-cols-2 rounded-2xl bg-card/60 p-1 shadow-sm">
+          <TabsList className="grid w-full grid-cols-3 rounded-2xl bg-card/60 p-1 shadow-sm">
             <TabsTrigger
               data-testid="tab-match"
               value="match"
@@ -70,6 +71,13 @@ export default function Games() {
             >
               Catch the Hearts
             </TabsTrigger>
+            <TabsTrigger
+              data-testid="tab-archer"
+              value="archer"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)]"
+            >
+              Cupid's Archer
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="match" className="mt-5">
@@ -80,6 +88,12 @@ export default function Games() {
 
           <TabsContent value="catch" className="mt-5">
             <CatchHeartsGame
+              onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
+            />
+          </TabsContent>
+
+          <TabsContent value="archer" className="mt-5">
+            <CupidArcherGame
               onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
             />
           </TabsContent>
@@ -616,6 +630,157 @@ function CatchHeartsGame({
         </div>
 
         <Leaderboard gameId={GAME_CATCH} />
+      </div>
+    </div>
+  );
+}
+
+function CupidArcherGame({
+  onToast,
+}: {
+  onToast: (title: string, description: string, variant?: "default" | "destructive") => void;
+}) {
+  const [playerName, setPlayerName] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(30);
+  const [score, setScore] = useState(0);
+  const [target, setTarget] = useState({ x: 50, y: 50 });
+  const [isHit, setIsHit] = useState(false);
+  const createScore = useCreateScore();
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => {
+      setTimeLeft((t) => {
+        if (t <= 1) {
+          setPlaying(false);
+          clearInterval(timer);
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [playing]);
+
+  function spawnTarget() {
+    setTarget({
+      x: Math.random() * 80 + 10,
+      y: Math.random() * 80 + 10,
+    });
+    setIsHit(false);
+  }
+
+  function start() {
+    setScore(0);
+    setTimeLeft(30);
+    spawnTarget();
+    setPlaying(true);
+  }
+
+  function shoot() {
+    if (!playing || isHit) return;
+    setIsHit(true);
+    setScore((s) => s + 50);
+    setTimeout(spawnTarget, 400);
+  }
+
+  async function submitScore() {
+    if (playing) {
+      onToast("Wait", "Finish the round first.", "destructive");
+      return;
+    }
+    if (!playerName.trim()) {
+      onToast("Name required", "Enter a name for the leaderboard.", "destructive");
+      return;
+    }
+    try {
+      await createScore.mutateAsync({
+        gameId: GAME_ARCHER,
+        playerName: playerName.trim(),
+        score,
+      });
+      onToast("Score submitted", "Saved to the leaderboard.");
+    } catch (e: any) {
+      onToast("Could not submit", e?.message ?? "Something went wrong", "destructive");
+    }
+  }
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1fr_360px]" data-testid="cupids-archer">
+      <div className="rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/70 via-card/60 to-card/60 p-5 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <div className="grid h-10 w-10 place-items-center rounded-2xl border border-border/70 bg-card/70 shadow-sm">
+                <MousePointerClick className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <div className="font-display text-xl">Cupid's Archer</div>
+                <div className="text-xs text-muted-foreground">
+                  Tap the heart target to earn points.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <div className="rounded-2xl border border-border/70 bg-card/60 px-4 py-2 text-xs font-semibold text-muted-foreground">
+              Time <span className="ml-2 font-display text-base text-foreground">{timeLeft}s</span>
+            </div>
+            <Button
+              data-testid="archer-start"
+              onClick={start}
+              disabled={playing}
+              className="h-10 rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25 disabled:opacity-60"
+            >
+              {playing ? "Playing..." : "Start"}
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-5">
+          <div className="relative h-[360px] overflow-hidden rounded-3xl border border-border/70 bg-card/50 shadow-sm" onClick={() => !isHit && setScore(s => Math.max(0, s - 5))}>
+            {playing ? (
+              <motion.button
+                data-testid="archer-target"
+                onClick={(e) => { e.stopPropagation(); shoot(); }}
+                initial={{ scale: 0 }}
+                animate={{ scale: isHit ? 0 : 1 }}
+                className="absolute grid h-16 w-16 place-items-center rounded-full bg-primary text-white shadow-xl"
+                style={{ left: `${target.x}%`, top: `${target.y}%`, transform: "translate(-50%, -50%)" }}
+              >
+                <Heart className={cn("h-8 w-8", isHit && "animate-ping")} />
+              </motion.button>
+            ) : (
+              <div className="absolute inset-0 grid place-items-center p-8 text-center text-muted-foreground">
+                Click start to begin your archery practice!
+              </div>
+            )}
+          </div>
+
+          <div className="mt-4 flex items-center justify-between">
+            <div className="text-sm text-muted-foreground">
+              Score <span className="font-display text-xl text-foreground">{score}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid gap-5">
+        <div className="rounded-3xl border border-border/70 bg-card/60 p-5 shadow-sm">
+          <div className="font-display text-lg">Submit score</div>
+          <Input
+            value={playerName}
+            onChange={(e) => setPlayerName(e.target.value)}
+            placeholder="Your name"
+            className="mt-4 h-12 rounded-2xl"
+          />
+          <Button onClick={submitScore} className="mt-4 h-12 w-full rounded-2xl bg-primary text-white">
+            Submit
+          </Button>
+        </div>
+        <Leaderboard gameId={GAME_ARCHER} />
       </div>
     </div>
   );
