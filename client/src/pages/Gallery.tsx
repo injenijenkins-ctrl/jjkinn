@@ -10,9 +10,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Image as ImageIcon, Pencil, Plus, Trash2, ArrowUpDown } from "lucide-react";
+import { Image as ImageIcon, Pencil, Plus, Trash2, ArrowUpDown, Upload } from "lucide-react";
 import type { PhotoResponse } from "@shared/schema";
 import { z } from "zod";
+import { ObjectUploader } from "@/components/ObjectUploader";
+import { useUpload } from "@/hooks/use-upload";
 
 const formSchema = z.object({
   caption: z.string().min(1, "Caption is required"),
@@ -115,6 +117,21 @@ export default function Gallery() {
     }
   }
 
+  const { getUploadParameters } = useUpload();
+
+  const handleUploadComplete = (result: any) => {
+    if (result.successful && result.successful.length > 0) {
+      const file = result.successful[0];
+      const objectPath = file.response.body.objectPath;
+      create.mutate({
+        caption: "New memory",
+        imageUrl: objectPath,
+        sortOrder: (data?.length || 0) + 1,
+      });
+      toast({ title: "Photo uploaded", description: "Your photo has been added to the gallery." });
+    }
+  };
+
   return (
     <>
       <Seo
@@ -127,17 +144,27 @@ export default function Gallery() {
         <SectionHeading
           eyebrow="Memories you can scroll forever"
           title="Gallery"
-          description="Paste image URLs from anywhere. Arrange with sort order for the perfect flow."
+          description="Upload from your phone or paste image URLs. Arrange with sort order for the perfect flow."
           testId="gallery-heading"
           right={
             <div className="flex flex-wrap gap-2">
+              <ObjectUploader
+                onGetUploadParameters={getUploadParameters}
+                onComplete={handleUploadComplete}
+                buttonClassName="rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25"
+              >
+                <Upload className="mr-2 h-4 w-4" />
+                Upload Photo
+              </ObjectUploader>
+
               <Button
                 data-testid="gallery-add"
                 onClick={startCreate}
-                className="rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25"
+                variant="outline"
+                className="rounded-2xl border-border/70 bg-card/60 shadow-sm hover:bg-[hsl(var(--primary)_/_0.08)]"
               >
                 <Plus className="mr-2 h-4 w-4" />
-                Add Photo
+                Add URL
               </Button>
 
               <Button

@@ -127,11 +127,15 @@ function parseIdParam(value: unknown): number {
   return n;
 }
 
+import { registerObjectStorageRoutes } from "./replit_integrations/object_storage";
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
   await seedDatabase();
+
+  registerObjectStorageRoutes(app);
 
   // Memories
   app.get(api.memories.list.path, async (_req, res) => {
