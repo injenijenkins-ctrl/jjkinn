@@ -144,27 +144,17 @@ export default function Gallery() {
         <SectionHeading
           eyebrow="Memories you can scroll forever"
           title="Gallery"
-          description="Upload from your phone or paste image URLs. Arrange with sort order for the perfect flow."
+          description="Paste image URLs and give them a caption. Arrange with sort order for the perfect flow."
           testId="gallery-heading"
           right={
             <div className="flex flex-wrap gap-2">
-              <ObjectUploader
-                onGetUploadParameters={getUploadParameters}
-                onComplete={handleUploadComplete}
-                buttonClassName="rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25"
-              >
-                <Upload className="mr-2 h-4 w-4" />
-                Upload Photo
-              </ObjectUploader>
-
               <Button
                 data-testid="gallery-add"
                 onClick={startCreate}
-                variant="outline"
-                className="rounded-2xl border-border/70 bg-card/60 shadow-sm hover:bg-[hsl(var(--primary)_/_0.08)]"
+                className="rounded-2xl bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg shadow-primary/20 hover:shadow-xl hover:shadow-primary/25"
               >
                 <Plus className="mr-2 h-4 w-4" />
-                Add URL
+                Add Image URL
               </Button>
 
               <Button
