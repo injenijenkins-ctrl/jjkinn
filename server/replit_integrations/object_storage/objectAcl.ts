@@ -124,6 +124,15 @@ export async function getObjectAclPolicy(
   objectFile: File,
 ): Promise<ObjectAclPolicy | null> {
   const [metadata] = await objectFile.getMetadata();
+  
+  // Objects in the public directory are public by default.
+  if (objectFile.name.includes("/public/")) {
+    return { 
+      owner: "system",
+      visibility: "public" 
+    };
+  }
+
   const aclPolicy = metadata?.metadata?.[ACL_POLICY_METADATA_KEY];
   if (!aclPolicy) {
     return null;

@@ -99,9 +99,10 @@ export class ObjectStorageService {
     try {
       // Get file metadata
       const [metadata] = await file.getMetadata();
-      // Get the ACL policy for the object.
-      const aclPolicy = await getObjectAclPolicy(file);
-      const isPublic = aclPolicy?.visibility === "public";
+      
+      // Objects in the public directory are public by default.
+      const isPublic = file.name.includes("/public/");
+      
       // Set appropriate headers
       res.set({
         "Content-Type": metadata.contentType || "application/octet-stream",
@@ -141,7 +142,7 @@ export class ObjectStorageService {
     }
 
     const objectId = randomUUID();
-    const fullPath = `${privateObjectDir}/uploads/${objectId}`;
+    const fullPath = `${privateObjectDir}/public/${objectId}`;
 
     const { bucketName, objectName } = parseObjectPath(fullPath);
 
@@ -154,13 +155,12 @@ export class ObjectStorageService {
     });
   }
 
-  // Gets the object entity file from the object path.
   async getObjectEntityFile(objectPath: string): Promise<File> {
-    if (!objectPath.startsWith("/objects/")) {
-      throw new ObjectNotFoundError();
-    }
+    const normalizedPath = objectPath.startsWith("/objects/") 
+      ? objectPath 
+      : `/objects/${objectPath.replace(/^\//, "")}`;
 
-    const parts = objectPath.slice(1).split("/");
+    const parts = normalizedPath.slice(1).split("/");
     if (parts.length < 2) {
       throw new ObjectNotFoundError();
     }

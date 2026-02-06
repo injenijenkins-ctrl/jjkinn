@@ -8,6 +8,7 @@ const httpServer = createServer(app);
 
 // Let API routes run before Vite's catch-all HTML handler.
 app.use("/api", (_req, _res, next) => next("route"));
+// The /objects route is now correctly registered in registerRoutes with a compatible pattern
 
 declare module "http" {
   interface IncomingMessage {
