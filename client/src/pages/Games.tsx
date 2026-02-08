@@ -51,8 +51,8 @@ export default function Games() {
       <div className="space-y-7">
         <SectionHeading
           eyebrow="Playful, not competitive"
-          title="Games"
-          description="Six tiny games. Each one can post a score to the leaderboard."
+          title="Gloria Neema's Game Room"
+          description="Six tiny games for Gloria Neema. Each one can post a score to the leaderboard."
           testId="games-heading"
         />
 

@@ -38,8 +38,8 @@ export default function Quizzes() {
       <div className="space-y-7">
         <SectionHeading
           eyebrow="Curiosity, not judgment"
-          title="Quizzes"
-          description="Pick answers, see your score, and read explanations at the end."
+          title="The Gloria Neema Quiz"
+          description="How well do you know Gloria Neema? Pick a quiz and find out."
           testId="quizzes-heading"
         />
 

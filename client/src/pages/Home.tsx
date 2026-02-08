@@ -52,16 +52,16 @@ export default function Home() {
   return (
     <>
       <Seo
-        title="Will you be my Valentine?"
-        description="A cozy Valentine page with notes, photos, games, and quizzes."
+        title="Will you be my Valentine, Gloria Neema?"
+        description="A cozy Valentine page dedicated to Gloria Neema with notes, photos, games, and quizzes."
         path="/"
       />
 
       <div className="space-y-8">
         <SectionHeading
           eyebrow="A question with a soft landing"
-          title="Will you be my Valentine?"
-          description="Take your time. Explore the gallery, read notes, play games, or just press the button that feels right."
+          title="Will you be my Valentine, Gloria Neema?"
+          description="Take your time, Gloria. Explore the gallery, read notes, play games, or just press the button that feels right."
           testId="home-heading"
           right={
             <div className="flex flex-wrap gap-2">
@@ -91,10 +91,10 @@ export default function Home() {
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div className="font-display text-2xl" data-testid="home-card-title">
-                    The buttons are honest
+                    Gloria, the buttons are honest
                   </div>
                   <div className="mt-2 text-sm text-muted-foreground">
-                    Pressing No makes Yes a little bigger. Eventually it becomes very
+                    Gloria, pressing No makes Yes a little bigger. Eventually it becomes very
                     persuasive.
                   </div>
                 </div>
@@ -224,7 +224,7 @@ export default function Home() {
 
           <BearHug
             show={hug}
-            message="I choose you. Thank you for being my favorite place to land."
+            message="I choose you, Gloria Neema. Thank you for being my favorite place to land."
             onDone={() => setHug(false)}
             testId="bear-hug"
           />

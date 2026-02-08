@@ -143,8 +143,8 @@ export default function Gallery() {
       <div className="space-y-7">
         <SectionHeading
           eyebrow="Memories you can scroll forever"
-          title="Gallery"
-          description="Paste image URLs and give them a caption. Arrange with sort order for the perfect flow."
+          title="Gloria Neema's Gallery"
+          description="Paste image URLs and give them a caption. Curated for Gloria Neema."
           testId="gallery-heading"
           right={
             <div className="flex flex-wrap gap-2">

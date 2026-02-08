@@ -128,8 +128,8 @@ export default function Notes() {
       <div className="space-y-7">
         <SectionHeading
           eyebrow="Words that stay warm"
-          title="Love Notes"
-          description="A list of memories and notes you can keep refining. Sort order controls the reading flow."
+          title="Memories with Gloria Neema"
+          description="A collection of moments and thoughts shared with Gloria Neema."
           testId="notes-heading"
           right={
             <Button
