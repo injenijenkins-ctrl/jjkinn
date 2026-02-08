@@ -21,6 +21,7 @@ type MatchCard = {
 const GAME_MATCH = "memory-match";
 const GAME_CATCH = "catch-the-hearts";
 const GAME_ARCHER = "cupids-archer";
+const GAME_BUBBLE = "heart-bubble-pop";
 
 function makeDeck(): MatchCard[] {
   const values = ["rose", "cocoa", "letter", "starlight", "blush", "promise", "lullaby", "waltz"];
@@ -51,32 +52,53 @@ export default function Games() {
         <SectionHeading
           eyebrow="Playful, not competitive"
           title="Games"
-          description="Three tiny games. Each one can post a score to the leaderboard."
+          description="Six tiny games. Each one can post a score to the leaderboard."
           testId="games-heading"
         />
 
         <Tabs defaultValue="match" className="w-full" data-testid="games-tabs">
-          <TabsList className="grid w-full grid-cols-3 rounded-2xl bg-card/60 p-1 shadow-sm">
+          <TabsList className="grid w-full grid-cols-3 md:grid-cols-6 rounded-2xl bg-card/60 p-1 shadow-sm h-auto">
             <TabsTrigger
               data-testid="tab-match"
               value="match"
-              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)]"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
             >
-              Memory Match
+              Match
             </TabsTrigger>
             <TabsTrigger
               data-testid="tab-catch"
               value="catch"
-              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)]"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
             >
-              Catch the Hearts
+              Catcher
             </TabsTrigger>
             <TabsTrigger
               data-testid="tab-archer"
               value="archer"
-              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)]"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
             >
-              Cupid's Archer
+              Archer
+            </TabsTrigger>
+            <TabsTrigger
+              data-testid="tab-bubble"
+              value="bubble"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
+            >
+              Pop
+            </TabsTrigger>
+            <TabsTrigger
+              data-testid="tab-flappy"
+              value="flappy"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
+            >
+              Flappy
+            </TabsTrigger>
+            <TabsTrigger
+              data-testid="tab-clicker"
+              value="clicker"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
+            >
+              Clicker
             </TabsTrigger>
           </TabsList>
 
@@ -97,12 +119,400 @@ export default function Games() {
               onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
             />
           </TabsContent>
+
+          <TabsContent value="bubble" className="mt-5">
+            <HeartPopGame
+              onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
+            />
+          </TabsContent>
+
+          <TabsContent value="flappy" className="mt-5">
+            <FlappyHeartGame
+              onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
+            />
+          </TabsContent>
+
+          <TabsContent value="clicker" className="mt-5">
+            <LoveClickerGame
+              onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
+            />
+          </TabsContent>
         </Tabs>
       </div>
     </>
   );
 }
 
+const GAME_FLAPPY = "flappy-heart";
+const GAME_CLICKER = "love-clicker";
+
+function HeartPopGame({
+  onToast,
+}: {
+  onToast: (title: string, description: string, variant?: "default" | "destructive") => void;
+}) {
+  const [playerName, setPlayerName] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [timeLeft, setTimeLeft] = useState(25);
+  const [score, setScore] = useState(0);
+  const [bubbles, setBubbles] = useState<{ id: string; x: number; y: number; size: number }[]>([]);
+  const createScore = useCreateScore();
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (!playing) return;
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          setPlaying(false);
+          setBubbles([]);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    timerRef.current = interval;
+    return () => clearInterval(interval);
+  }, [playing]);
+
+  useEffect(() => {
+    if (!playing) return;
+    const spawn = setInterval(() => {
+      setBubbles((prev) => [
+        ...prev,
+        {
+          id: Math.random().toString(),
+          x: Math.random() * 80 + 10,
+          y: Math.random() * 80 + 10,
+          size: Math.random() * 20 + 30,
+        },
+      ].slice(-15));
+    }, 600);
+    return () => clearInterval(spawn);
+  }, [playing]);
+
+  function start() {
+    setScore(0);
+    setTimeLeft(25);
+    setBubbles([]);
+    setPlaying(true);
+  }
+
+  function pop(id: string) {
+    if (!playing) return;
+    setBubbles((prev) => prev.filter((b) => b.id !== id));
+    setScore((s) => s + 15);
+  }
+
+  async function submitScore() {
+    if (playing) return;
+    if (!playerName.trim()) {
+      onToast("Name required", "Enter a name for the leaderboard.", "destructive");
+      return;
+    }
+    try {
+      await createScore.mutateAsync({ gameId: GAME_BUBBLE, playerName: playerName.trim(), score });
+      onToast("Score submitted", "Saved to the leaderboard.");
+    } catch (e: any) {
+      onToast("Could not submit", e?.message ?? "Something went wrong", "destructive");
+    }
+  }
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1fr_360px]" data-testid="heart-pop">
+      <div className="rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/70 via-card/60 to-card/60 p-5 shadow-sm">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <div className="grid h-10 w-10 place-items-center rounded-2xl border border-border/70 bg-card/70 shadow-sm">
+                <MousePointerClick className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <div className="font-display text-xl">Heart Pop</div>
+                <div className="text-xs text-muted-foreground">Pop the bubbles before they vanish!</div>
+              </div>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <div className="rounded-2xl border border-border/70 bg-card/60 px-4 py-2 text-xs font-semibold text-muted-foreground">
+              Time <span className="ml-2 font-display text-base text-foreground">{timeLeft}s</span>
+            </div>
+            <Button onClick={start} disabled={playing} className="h-10 rounded-2xl bg-primary">
+              {playing ? "Playing..." : "Start"}
+            </Button>
+          </div>
+        </div>
+        <div className="mt-5 relative h-[400px] overflow-hidden rounded-3xl border border-border/70 bg-card/50 shadow-sm">
+          {bubbles.map((b) => (
+            <motion.button
+              key={b.id}
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              exit={{ scale: 0 }}
+              onClick={() => pop(b.id)}
+              className="absolute bg-primary/20 border border-primary/40 rounded-full flex items-center justify-center shadow-inner"
+              style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.size, height: b.size, transform: 'translate(-50%, -50%)' }}
+            >
+              <Heart className="h-1/2 w-1/2 text-primary" fill="currentColor" />
+            </motion.button>
+          ))}
+          {!playing && timeLeft === 0 && (
+            <div className="absolute inset-0 grid place-items-center bg-card/80 backdrop-blur-sm">
+              <div className="text-center">
+                <div className="font-display text-3xl">Game Over!</div>
+                <div className="text-xl mt-2 text-primary font-bold">Score: {score}</div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="grid gap-5">
+        <div className="rounded-3xl border border-border/70 bg-card/60 p-5 shadow-sm">
+          <Label>Player name</Label>
+          <Input value={playerName} onChange={(e) => setPlayerName(e.target.value)} placeholder="Your name" className="mt-2 h-12 rounded-2xl" />
+          <Button onClick={submitScore} disabled={playing || createScore.isPending} className="mt-4 w-full h-12 rounded-2xl bg-primary">Submit Score</Button>
+        </div>
+        <Leaderboard gameId={GAME_BUBBLE} />
+      </div>
+    </div>
+  );
+}
+
+function FlappyHeartGame({
+  onToast,
+}: {
+  onToast: (title: string, description: string, variant?: "default" | "destructive") => void;
+}) {
+  const [playerName, setPlayerName] = useState("");
+  const [playing, setPlaying] = useState(false);
+  const [score, setScore] = useState(0);
+  const [y, setY] = useState(200);
+  const [velocity, setVelocity] = useState(0);
+  const [pipes, setPipes] = useState<{ x: number; hole: number; id: string }[]>([]);
+  const createScore = useCreateScore();
+  const rafRef = useRef<number | null>(null);
+
+  const flap = () => {
+    if (!playing) {
+      start();
+      return;
+    }
+    setVelocity(-8);
+  };
+
+  const start = () => {
+    setY(200);
+    setVelocity(0);
+    setScore(0);
+    setPipes([{ x: 500, hole: 150, id: '1' }]);
+    setPlaying(true);
+  };
+
+  useEffect(() => {
+    if (!playing) return;
+
+    const tick = () => {
+      setY((currY) => {
+        const nextY = currY + velocity;
+        if (nextY < 0 || nextY > 380) {
+          setPlaying(false);
+          return currY;
+        }
+        return nextY;
+      });
+      setVelocity((v) => v + 0.4);
+
+      setPipes((currPipes) => {
+        const next = currPipes
+          .map((p) => ({ ...p, x: p.x - 3 }))
+          .filter((p) => p.x > -100);
+
+        if (next.length === 0 || next[next.length - 1].x < 250) {
+          next.push({
+            x: 500,
+            hole: Math.random() * 200 + 100,
+            id: Math.random().toString(),
+          });
+        }
+        return next;
+      });
+
+      // Collision detection (rough)
+      setPipes((currPipes) => {
+        for (const p of currPipes) {
+          if (p.x > 30 && p.x < 80) {
+            if (y < p.hole - 60 || y > p.hole + 60) {
+              setPlaying(false);
+            }
+          }
+          if (p.x > 0 && p.x <= 3) {
+             setScore(s => s + 1);
+          }
+        }
+        return currPipes;
+      });
+
+      rafRef.current = requestAnimationFrame(tick);
+    };
+
+    rafRef.current = requestAnimationFrame(tick);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [playing, velocity, y]);
+
+  async function submitScore() {
+    if (playing) return;
+    if (!playerName.trim()) {
+      onToast("Name required", "Enter a name.", "destructive");
+      return;
+    }
+    try {
+      await createScore.mutateAsync({ gameId: GAME_FLAPPY, playerName: playerName.trim(), score });
+      onToast("Score submitted", "Saved!");
+    } catch (e: any) {
+      onToast("Error", e?.message, "destructive");
+    }
+  }
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1fr_360px]" data-testid="flappy-heart">
+      <div className="rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/70 via-card/60 to-card/60 p-5 shadow-sm">
+        <div className="flex justify-between items-center mb-5">
+           <div className="font-display text-xl">Flappy Heart</div>
+           <div className="font-display text-2xl text-primary">Score: {score}</div>
+           <Button onClick={start} disabled={playing} className="h-10 rounded-2xl">Start</Button>
+        </div>
+        <div 
+          onClick={flap}
+          className="relative h-[400px] bg-card/50 rounded-3xl border border-border/70 overflow-hidden cursor-pointer select-none"
+        >
+          <motion.div 
+            animate={{ y }}
+            className="absolute left-[50px] w-10 h-10 bg-primary rounded-full grid place-items-center shadow-lg"
+          >
+            <Heart className="text-white h-6 w-6" fill="currentColor" />
+          </motion.div>
+          {pipes.map(p => (
+            <div key={p.id}>
+              <div className="absolute bg-primary/20 w-[60px] rounded-b-2xl border-x border-b border-primary/30" style={{ left: p.x, top: 0, height: p.hole - 70 }} />
+              <div className="absolute bg-primary/20 w-[60px] rounded-t-2xl border-x border-t border-primary/30" style={{ left: p.x, top: p.hole + 70, bottom: 0 }} />
+            </div>
+          ))}
+          {!playing && (
+            <div className="absolute inset-0 grid place-items-center bg-card/40">
+              <div className="text-center font-display text-2xl">Click to Flap!</div>
+            </div>
+          )}
+        </div>
+      </div>
+      <div className="grid gap-5">
+        <div className="rounded-3xl border border-border/70 bg-card/60 p-5 shadow-sm">
+          <Label>Player name</Label>
+          <Input value={playerName} onChange={(e) => setPlayerName(e.target.value)} placeholder="Your name" className="mt-2 h-12 rounded-2xl" />
+          <Button onClick={submitScore} disabled={playing || createScore.isPending} className="mt-4 w-full h-12 rounded-2xl bg-primary">Submit Score</Button>
+        </div>
+        <Leaderboard gameId={GAME_FLAPPY} />
+      </div>
+    </div>
+  );
+}
+
+function LoveClickerGame({
+  onToast,
+}: {
+  onToast: (title: string, description: string, variant?: "default" | "destructive") => void;
+}) {
+  const [playerName, setPlayerName] = useState("");
+  const [score, setScore] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(15);
+  const [playing, setPlaying] = useState(false);
+  const createScore = useCreateScore();
+
+  useEffect(() => {
+    if (!playing) return;
+    const interval = setInterval(() => {
+      setTimeLeft(t => {
+        if (t <= 1) {
+          setPlaying(false);
+          return 0;
+        }
+        return t - 1;
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [playing]);
+
+  const click = () => {
+    if (!playing) return;
+    setScore(s => s + 1);
+  };
+
+  const start = () => {
+    setScore(0);
+    setTimeLeft(15);
+    setPlaying(true);
+  };
+
+  async function submitScore() {
+    if (playing) return;
+    if (!playerName.trim()) {
+      onToast("Name required", "Enter a name.", "destructive");
+      return;
+    }
+    try {
+      await createScore.mutateAsync({ gameId: GAME_CLICKER, playerName: playerName.trim(), score });
+      onToast("Score submitted", "Saved!");
+    } catch (e: any) {
+      onToast("Error", e?.message, "destructive");
+    }
+  }
+
+  return (
+    <div className="grid gap-5 lg:grid-cols-[1fr_360px]" data-testid="love-clicker">
+      <div className="rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/70 via-card/60 to-card/60 p-10 shadow-sm text-center">
+        <div className="font-display text-2xl mb-2">Love Clicker</div>
+        <div className="text-muted-foreground mb-8 text-sm">How many hearts can you click in 15 seconds?</div>
+        
+        <div className="flex justify-center gap-10 mb-10">
+           <div>
+             <div className="text-xs uppercase tracking-widest text-muted-foreground">Time</div>
+             <div className="text-4xl font-display">{timeLeft}s</div>
+           </div>
+           <div>
+             <div className="text-xs uppercase tracking-widest text-muted-foreground">Clicks</div>
+             <div className="text-4xl font-display text-primary">{score}</div>
+           </div>
+        </div>
+
+        <div className="flex justify-center">
+          <motion.button
+            whileTap={{ scale: 0.9 }}
+            onClick={playing ? click : start}
+            className={cn(
+              "h-48 w-48 rounded-full shadow-2xl flex items-center justify-center transition-all duration-300",
+              playing ? "bg-primary text-white" : "bg-card border-4 border-primary text-primary"
+            )}
+          >
+            {playing ? (
+              <Heart className="h-24 w-24" fill="currentColor" />
+            ) : (
+              <div className="font-display text-2xl">Start!</div>
+            )}
+          </motion.button>
+        </div>
+      </div>
+      <div className="grid gap-5">
+        <div className="rounded-3xl border border-border/70 bg-card/60 p-5 shadow-sm">
+          <Label>Player name</Label>
+          <Input value={playerName} onChange={(e) => setPlayerName(e.target.value)} placeholder="Your name" className="mt-2 h-12 rounded-2xl" />
+          <Button onClick={submitScore} disabled={playing || createScore.isPending} className="mt-4 w-full h-12 rounded-2xl bg-primary">Submit Score</Button>
+        </div>
+        <Leaderboard gameId={GAME_CLICKER} />
+      </div>
+    </div>
+  );
+}
 function Leaderboard({ gameId }: { gameId: string }) {
   const { data, isLoading, error } = useScores(gameId);
 
