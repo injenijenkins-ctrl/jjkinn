@@ -120,7 +120,7 @@ export default function BearHug({
             Hug delivered
           </div>
           <h2 className="mt-3 font-display text-2xl sm:text-3xl" data-testid={testId ? `${testId}-title` : undefined}>
-            Yes means yes
+            Yes means yes, Gloria!
           </h2>
           <p
             className="mt-2 text-sm leading-relaxed text-muted-foreground sm:text-base"
@@ -143,7 +143,7 @@ export default function BearHug({
               focus:outline-none focus-visible:ring-4 focus-visible:ring-ring/20
             "
           >
-            Continue
+            Forever and ever
           </button>
         </div>
       </div>
