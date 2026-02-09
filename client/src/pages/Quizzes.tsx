@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Seo from "@/components/Seo";
 import SectionHeading from "@/components/SectionHeading";
 import EmptyState from "@/components/EmptyState";
@@ -8,6 +8,18 @@ import { useQuizQuestions } from "@/hooks/use-quizzes";
 import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, ClipboardList, HelpCircle, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
+import SweetMessage from "@/components/SweetMessage";
+
+const SWEET_MESSAGES = [
+  "You're doing amazing, Gloria!",
+  "Sending you a big virtual hug!",
+  "I'm so proud of you!",
+  "You're so thoughtful.",
+  "Mwah! A virtual kiss for you.",
+  "I love how you think.",
+  "You're my favorite human.",
+  "Every answer of yours is special.",
+];
 
 type QuizId = "relationship" | "favorites" | "reflective";
 
@@ -117,27 +129,25 @@ function QuizPanel({
   const [index, setIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<number, Choice>>({});
   const [done, setDone] = useState(false);
+  const [sweetMessage, setSweetMessage] = useState<{ show: boolean; type: "hug" | "kiss"; message: string }>({
+    show: false,
+    type: "hug",
+    message: "",
+  });
 
   const current = questions[index];
 
-  const correctCount = useMemo(() => {
-    return questions.reduce((acc, q) => {
-      const a = answers[q.id];
-      if (!a) return acc;
-      if (q.correctOption === "ANY") return acc + 1;
-      return acc + (a === (q.correctOption as Choice) ? 1 : 0);
-    }, 0);
-  }, [questions, answers]);
-
-  function reset() {
-    setIndex(0);
-    setAnswers({});
-    setDone(false);
-  }
-
   function choose(choice: Choice) {
     if (!current) return;
+    const isNewAnswer = !answers[current.id];
     setAnswers((prev) => ({ ...prev, [current.id]: choice }));
+
+    if (isNewAnswer) {
+      const type = Math.random() > 0.5 ? "hug" : "kiss";
+      const message = SWEET_MESSAGES[Math.floor(Math.random() * SWEET_MESSAGES.length)];
+      setSweetMessage({ show: true, type, message });
+      setTimeout(() => setSweetMessage((prev) => ({ ...prev, show: false })), 2500);
+    }
   }
 
   function next() {
@@ -154,8 +164,18 @@ function QuizPanel({
     setIndex((i) => Math.max(0, i - 1));
   }
 
+  const correctCount = useMemo(() => {
+    return questions.reduce((acc, q) => {
+      const a = answers[q.id];
+      if (!a) return acc;
+      if (q.correctOption === "ANY") return acc + 1;
+      return acc + (a === (q.correctOption as Choice) ? 1 : 0);
+    }, 0);
+  }, [questions, answers]);
+
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_360px]" data-testid={`quiz-${quizId}`}>
+      <SweetMessage {...sweetMessage} />
       <div className="rounded-3xl border border-border/70 bg-gradient-to-br from-secondary/70 via-card/60 to-card/60 p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
