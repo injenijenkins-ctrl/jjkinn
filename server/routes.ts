@@ -119,6 +119,110 @@ async function seedDatabase(): Promise<void> {
       sortOrder: 3,
     });
   }
+
+  const reflectiveQuiz = await storage.listQuizQuestions("reflective");
+  if (reflectiveQuiz.length === 0) {
+    const questions = [
+      {
+        prompt: "When you think about our future, what's one small detail that makes you smile?",
+        optionA: "Traveling to new places",
+        optionB: "Building a cozy home",
+        optionC: "Sharing quiet mornings",
+        optionD: "Supporting each other's dreams",
+        correctOption: "ANY",
+        explanation: "Every answer is beautiful because it reflects your unique heart.",
+      },
+      {
+        prompt: "Which of these 'love languages' makes you feel most seen by me?",
+        optionA: "Heartfelt conversations",
+        optionB: "Small, thoughtful gestures",
+        optionC: "Quality time together",
+        optionD: "Encouraging words",
+        correctOption: "ANY",
+        explanation: "Knowing what moves you helps me love you better.",
+      },
+      {
+        prompt: "If you could freeze time in one moment we've shared, which would it be?",
+        optionA: "A moment of pure laughter",
+        optionB: "A quiet, peaceful evening",
+        optionC: "The first time we felt truly connected",
+        optionD: "A challenge we overcame together",
+        correctOption: "ANY",
+        explanation: "The moments you cherish are the ones I want to multiply.",
+      },
+      {
+        prompt: "What's a dream you've been hesitant to share that you'd want us to explore?",
+        optionA: "A creative project",
+        optionB: "A career shift",
+        optionC: "A personal habit",
+        optionD: "A new adventure",
+        correctOption: "ANY",
+        explanation: "Your dreams are safe with me, Gloria.",
+      },
+      {
+        prompt: "How do you feel most comfortable expressing your deepest emotions?",
+        optionA: "Through writing or notes",
+        optionB: "In deep late-night talks",
+        optionC: "Through actions and presence",
+        optionD: "Through art or music",
+        correctOption: "ANY",
+        explanation: "I want to hear you in whichever way you choose to speak.",
+      },
+      {
+        prompt: "What does 'home' feel like to you when we are together?",
+        optionA: "Safety and security",
+        optionB: "Excitement and joy",
+        optionC: "Peace and stillness",
+        optionD: "Growth and challenge",
+        correctOption: "ANY",
+        explanation: "Being your 'home' is my greatest honor.",
+      },
+      {
+        prompt: "What's one thing you want to learn or experience together this year?",
+        optionA: "A new skill or hobby",
+        optionB: "A deeper spiritual connection",
+        optionC: "More spontaneous trips",
+        optionD: "Stronger communication",
+        correctOption: "ANY",
+        explanation: "Every year is a new chapter for us to write together.",
+      },
+      {
+        prompt: "When you feel overwhelmed, what's the best way I can support you?",
+        optionA: "Listening without fixing",
+        optionB: "Giving you space",
+        optionC: "Taking care of small tasks",
+        optionD: "A long, quiet hug",
+        correctOption: "ANY",
+        explanation: "I'm here to be your anchor whenever the waves get high.",
+      },
+      {
+        prompt: "Which part of your personality do you love the most right now?",
+        optionA: "Your resilience",
+        optionB: "Your kindness",
+        optionC: "Your curiosity",
+        optionD: "Your sense of humor",
+        correctOption: "ANY",
+        explanation: "I love every version of you, but seeing you love yourself is the best.",
+      },
+      {
+        prompt: "What's one thing you've learned about yourself since we've been together?",
+        optionA: "You're stronger than you thought",
+        optionB: "You deserve deep happiness",
+        optionC: "You love more fiercely than you knew",
+        optionD: "You value peace more than anything",
+        correctOption: "ANY",
+        explanation: "Watching you grow is the most beautiful thing I've ever seen.",
+      }
+    ];
+
+    for (let i = 0; i < questions.length; i++) {
+      await storage.createQuizQuestion({
+        quizId: "reflective",
+        ...questions[i],
+        sortOrder: i + 1,
+      });
+    }
+  }
 }
 
 function parseIdParam(value: unknown): number {

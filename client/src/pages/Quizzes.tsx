@@ -9,7 +9,7 @@ import { useToast } from "@/hooks/use-toast";
 import { CheckCircle2, ClipboardList, HelpCircle, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type QuizId = "relationship" | "favorites";
+type QuizId = "relationship" | "favorites" | "reflective";
 
 const quizMeta: Record<QuizId, { title: string; description: string }> = {
   relationship: {
@@ -19,6 +19,10 @@ const quizMeta: Record<QuizId, { title: string; description: string }> = {
   favorites: {
     title: "Favorites Quiz",
     description: "Tiny details that make a day feel special.",
+  },
+  reflective: {
+    title: "Reflective Journey",
+    description: "A gentle space for you to express your heart.",
   },
 };
 
@@ -44,20 +48,27 @@ export default function Quizzes() {
         />
 
         <Tabs defaultValue="relationship" className="w-full" data-testid="quizzes-tabs">
-          <TabsList className="grid w-full grid-cols-2 rounded-2xl bg-card/60 p-1 shadow-sm">
+          <TabsList className="grid w-full grid-cols-3 rounded-2xl bg-card/60 p-1 shadow-sm h-auto">
             <TabsTrigger
               data-testid="quiz-tab-relationship"
               value="relationship"
-              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)]"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
             >
               Relationship
             </TabsTrigger>
             <TabsTrigger
               data-testid="quiz-tab-favorites"
               value="favorites"
-              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)]"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
             >
               Favorites
+            </TabsTrigger>
+            <TabsTrigger
+              data-testid="quiz-tab-reflective"
+              value="reflective"
+              className="rounded-xl data-[state=active]:bg-[hsl(var(--primary)_/_0.14)] py-2"
+            >
+              Reflective
             </TabsTrigger>
           </TabsList>
 
@@ -71,6 +82,13 @@ export default function Quizzes() {
           <TabsContent value="favorites" className="mt-5">
             <QuizPanel
               quizId="favorites"
+              onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
+            />
+          </TabsContent>
+
+          <TabsContent value="reflective" className="mt-5">
+            <QuizPanel
+              quizId="reflective"
               onToast={(t, d, v) => toast({ title: t, description: d, variant: v as any })}
             />
           </TabsContent>
@@ -106,6 +124,7 @@ function QuizPanel({
     return questions.reduce((acc, q) => {
       const a = answers[q.id];
       if (!a) return acc;
+      if (q.correctOption === "ANY") return acc + 1;
       return acc + (a === (q.correctOption as Choice) ? 1 : 0);
     }, 0);
   }, [questions, answers]);
@@ -234,12 +253,12 @@ function QuizPanel({
                       <div
                         className={cn(
                           "rounded-full px-3 py-1 text-xs font-semibold",
-                          ok
+                          ok || q.correctOption === "ANY"
                             ? "border border-primary/20 bg-primary/10 text-primary"
                             : "border border-destructive/20 bg-destructive/10 text-destructive",
                         )}
                       >
-                        {ok ? "Correct" : "Not quite"}
+                        {q.correctOption === "ANY" ? "Expressed" : ok ? "Correct" : "Not quite"}
                       </div>
                     </div>
 
@@ -252,7 +271,7 @@ function QuizPanel({
                             key={k}
                             className={cn(
                               "rounded-2xl border px-4 py-3 text-sm",
-                              isCorrect
+                              isCorrect || (q.correctOption === "ANY" && isChosen)
                                 ? "border-primary/25 bg-primary/10"
                                 : "border-border/70 bg-card/50",
                               isChosen ? "ring-2 ring-ring/30" : "",
