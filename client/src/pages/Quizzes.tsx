@@ -137,6 +137,12 @@ function QuizPanel({
 
   const current = questions[index];
 
+  function reset() {
+    setIndex(0);
+    setAnswers({});
+    setDone(false);
+  }
+
   function choose(choice: Choice) {
     if (!current) return;
     const isNewAnswer = !answers[current.id];
