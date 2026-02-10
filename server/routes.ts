@@ -413,7 +413,10 @@ export async function registerRoutes(
   // Valentine responses
   app.get(api.valentine.list.path, async (_req, res) => {
     const items = await storage.listValentineResponses();
-    res.json(items);
+    // Filter out responses older than 24 hours to "reset" the count
+    const twentyFourHoursAgo = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    const activeItems = items.filter(item => item.createdAtIso >= twentyFourHoursAgo);
+    res.json(activeItems);
   });
 
   app.post(api.valentine.create.path, async (req, res) => {
