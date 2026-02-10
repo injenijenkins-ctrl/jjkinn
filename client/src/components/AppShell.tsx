@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { useTheme } from "next-themes";
 import {
   Gamepad2,
-  GalleryHorizontalEnd,
+  MapPin,
   Heart,
   Moon,
   NotebookPen,
@@ -18,7 +18,7 @@ import { Separator } from "@/components/ui/separator";
 
 const nav = [
   { href: "/", label: "Valentine", icon: Heart, testId: "nav-home" },
-  { href: "/gallery", label: "Gallery", icon: GalleryHorizontalEnd, testId: "nav-gallery" },
+  { href: "/bucket-list", label: "Bucket List", icon: MapPin, testId: "nav-bucket" },
   { href: "/notes", label: "Love Notes", icon: NotebookPen, testId: "nav-notes" },
   { href: "/games", label: "Games", icon: Gamepad2, testId: "nav-games" },
   { href: "/quizzes", label: "Quizzes", icon: ClipboardList, testId: "nav-quizzes" },

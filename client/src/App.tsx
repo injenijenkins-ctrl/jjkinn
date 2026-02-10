@@ -5,7 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/Home";
-import Gallery from "@/pages/Gallery";
+import BucketList from "@/pages/BucketList";
 import Notes from "@/pages/Notes";
 import Games from "@/pages/Games";
 import Quizzes from "@/pages/Quizzes";
@@ -22,9 +22,9 @@ function Router() {
         </AppShell>
       </Route>
 
-      <Route path="/gallery">
+      <Route path="/bucket-list">
         <AppShell>
-          <Gallery />
+          <BucketList />
         </AppShell>
       </Route>
 

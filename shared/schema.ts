@@ -36,6 +36,16 @@ export const gameScores = pgTable("game_scores", {
   score: integer("score").notNull(),
 });
 
+export const bucketList = pgTable("bucket_list", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  location: text("location"),
+  imageUrl: text("image_url"),
+  isCompleted: boolean("is_completed").notNull().default(false),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
 export const valentineResponses = pgTable("valentine_responses", {
   id: serial("id").primaryKey(),
   answer: text("answer").notNull(),
@@ -44,6 +54,9 @@ export const valentineResponses = pgTable("valentine_responses", {
 });
 
 export const insertMemorySchema = createInsertSchema(memories).omit({ id: true });
+export const insertBucketItemSchema = createInsertSchema(bucketList).omit({ id: true });
+export type BucketItem = typeof bucketList.$inferSelect;
+export type InsertBucketItem = z.infer<typeof insertBucketItemSchema>;
 export const insertPhotoSchema = createInsertSchema(photos).omit({ id: true });
 export const insertQuizQuestionSchema = createInsertSchema(quizQuestions).omit({
   id: true,
