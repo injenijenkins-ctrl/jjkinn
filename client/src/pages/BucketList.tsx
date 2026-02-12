@@ -3,7 +3,7 @@ import Seo from "@/components/Seo";
 import SectionHeading from "@/components/SectionHeading";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { MapPin, Plane, CheckCircle2, Circle, Heart, Sparkles } from "lucide-react";
+import { MapPin, Plane, CheckCircle2, Circle, Heart, Sparkles, NotebookPen } from "lucide-react";
 import { motion } from "framer-motion";
 
 const initialBucketItems = [
@@ -38,6 +38,54 @@ const initialBucketItems = [
     location: "Iceland/Norway",
     isCompleted: false,
     icon: MapPin
+  },
+  {
+    id: 5,
+    title: "Walk through a lavender field in Provence",
+    description: "The scent, the purple hues, and holding your hand.",
+    location: "Provence, France",
+    isCompleted: false,
+    icon: MapPin
+  },
+  {
+    id: 6,
+    title: "Stay in an overwater bungalow",
+    description: "Waking up to the sound of crystal clear water beneath us.",
+    location: "Maldives or Bora Bora",
+    isCompleted: false,
+    icon: Heart
+  },
+  {
+    id: 7,
+    title: "Ride a hot air balloon at sunrise",
+    description: "Floating over a beautiful landscape as the world wakes up.",
+    location: "Cappadocia, Turkey",
+    isCompleted: false,
+    icon: Sparkles
+  },
+  {
+    id: 8,
+    title: "Learn a new dance together",
+    description: "Even if we have two left feet, it will be fun to try.",
+    location: "Dance Studio",
+    isCompleted: false,
+    icon: Heart
+  },
+  {
+    id: 9,
+    title: "Write a letter to our future selves",
+    description: "To be opened on a special anniversary years from now.",
+    location: "Home",
+    isCompleted: false,
+    icon: NotebookPen
+  },
+  {
+    id: 10,
+    title: "Stargaze in a Dark Sky Reserve",
+    description: "Looking at the constellations and dreaming about our next steps.",
+    location: "Tekapo, New Zealand",
+    isCompleted: false,
+    icon: Sparkles
   }
 ];
 
